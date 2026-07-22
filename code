@@ -1,0 +1,224 @@
+using System.ComponentModel.Design;
+using System.Security.Cryptography;
+using Microsoft.VisualBasic;
+namespace Battleship
+{
+    internal class Program
+    {
+        static void Main()
+        {
+            Console.WriteLine("Welcome to Battleship!\n");
+            Console.WriteLine("Text hardcoded\n");
+            Console.WriteLine("    A B C D E F G H I J");
+            Console.WriteLine("  ╔═════════════════════╗\n1 ║ X,O,X,O,X,O,X,O,X,O ║\n2 ║ O,X,O,X,O,X,O,X,O,X ║\n3 ║ X,O,X,O,X,O,X,O,X,O ║\n4 ║ O,X,O,X,O,X,O,X,O,X ║\n5 ║ X,O,X,O,X,O,X,O,X,O ║\n6 ║ O,X,O,X,O,X,O,X,O,X ║\n7 ║ X,O,X,O,X,O,X,O,X,O ║\n8 ║ O,X,O,X,O,X,O,X,O,X ║\n9 ║ X,O,X,O,X,O,X,O,X,O ║\n10║ O,X,O,X,O,X,O,X,O,X ║\n  ╚═════════════════════╝");
+            Console.ReadKey();
+            Console.Clear();
+
+            char[,] board = new char[10, 10];
+
+            char[,] mitBoard = new char[10, 10];
+
+            Console.WriteLine("dynamic text with X'es and O's\n");
+
+            for (int row = 0; row < 10; row++)
+            {
+                for (int col = 0; col < 10; col++)
+                {
+                    if ((row + col) % 2 == 0)
+                    {
+                        board[row, col] = 'X';
+                    }
+                    else
+                    {
+                        board[row, col] = 'O';
+                    }
+                    Console.Write(board[row, col]);
+                    Console.Write(",");
+                }
+                Console.WriteLine();
+            }
+
+            Console.ReadKey();
+            Console.Clear();
+            Console.WriteLine("dynamic text with ~ and 'S' places specifict on map\n");
+
+            for (int row = 0; row < 10; row++)
+            {
+                for (int col = 0; col < 10; col++)
+                {
+                    board[row, col] = '~';
+                }
+            }
+            
+            Console.WriteLine("Dine skibe er placeret på E4, F4, G4\n");
+
+            board[3, 4] = 'S';
+            board[3, 5] = 'S';
+            board[3, 6] = 'S';
+
+            for (int row = 0; row < 10; row++)
+            {
+                for (int col = 0; col < 10; col++)
+                {
+                    Console.Write(board[row, col]);
+                    Console.Write(",");
+                }
+                Console.WriteLine();
+            }
+
+            for (int row = 0; row < 10; row++)
+            {
+                for (int col = 0; col < 10; col++)
+                {
+                    mitBoard[row, col] = '~';
+                }
+            }
+
+            Console.ReadKey();
+            Console.Clear();
+            Console.WriteLine("dynamic text with ~ and 'S' places specifict on map\n");
+
+            mitBoard[6, 2] = 'S';
+            mitBoard[6, 3] = 'S';
+            mitBoard[6, 4] = 'S';
+
+            int trafninger = 0;
+            int computerTrafninger = 0;
+
+            Random rng = new Random();
+
+            static void PrintBoard(char[,] board)
+            {
+                Console.Write("    ");
+                for (int col = 0; col < 10; col++)
+                {
+                    Console.Write((char)('A' + col));
+                    Console.Write(" ");
+                }
+                Console.WriteLine();
+
+                Console.WriteLine("  ╔═════════════════════╗");
+
+                for (int row = 0; row < 10; row++)
+                {
+                    Console.Write($"{row + 1,2}║ ");
+                    for (int col = 0; col < 10; col++)
+                    {
+                        Console.Write(board[row, col]);
+                        if (col < 9) Console.Write(",");
+                    }
+                    Console.WriteLine(" ║");
+                }
+
+                Console.WriteLine("  ╚═════════════════════╝");
+            }
+
+            while (trafninger < 3 && computerTrafninger < 3)
+            {
+                Console.Clear();
+                PrintBoard(board);
+                Console.WriteLine("\nSkriv f.eks 'G4' for at skyde på felt");
+                Console.WriteLine("\nSkyd på felt:");
+                
+                int computerRow = rng.Next(0, 10);
+                int computerCol = rng.Next(0, 10);
+
+                string input = Console.ReadLine();
+                input = input.ToUpper();
+
+                if (input?.Trim().ToLower() == "q")
+                {
+                    Console.Clear();
+                    Console.WriteLine("Spillet er afsluttet.");
+                    Console.WriteLine("\nTryk på en tast for at afslutte.");
+                    Console.ReadKey();
+                    return;   // springer direkte ud af hele Main-metoden
+                }
+
+                if (string.IsNullOrEmpty(input) || input.Length < 2)
+                {
+                    Console.WriteLine("\nERROR\n");
+                    Console.WriteLine("Ugyldigt felt! Skriv et bogstav A-J efterflugt af et tal fra 1-10");
+                    System.Threading.Thread.Sleep(2000);
+                    continue;
+                }
+
+                char bogstav = input[0];
+                string talDel = input.Substring(1);
+
+                int col2 = bogstav - 'A';
+                
+                bool talletErGyldigt = int.TryParse(talDel, out int taltRaekker);
+                if (!talletErGyldigt)
+                {
+                    Console.WriteLine("\nERROR\n");
+                    Console.WriteLine("Ugyldigt felt! Tal-delen skal være et rigtigt tal, fx D4");
+                    System.Threading.Thread.Sleep(2000);
+                    continue;
+                }
+
+                int row2 = taltRaekker - 1;
+
+                Console.WriteLine($"du har skrevet {input}");
+                Console.WriteLine($"\ndet svarer til row = {row2}, col = {col2}");
+
+                if (row2 < 0 || row2 > 9 || col2 < 0 || col2 > 9)
+                {
+                    Console.WriteLine("\nERROR\n");
+                    Console.WriteLine("Ugyldigt felt! Skriv et bogstav A-J efterfulgt af et tal 1-10, fx D4.");
+                    System.Threading.Thread.Sleep(2000);
+                    continue;
+                }
+
+                if (board[row2, col2] == 'X' || board[row2, col2] == 'O')
+                {
+                    Console.WriteLine("\nERROR\n");
+                    Console.WriteLine("Du har allerede skudt på det felt! Prøv et andet.");
+                    Thread.Sleep(2000);
+                    continue;
+                }
+
+                if (board[row2, col2] == 'S')
+                {
+                    Console.WriteLine("Du ramte!!! ");
+                    board[row2, col2] = 'X';
+                    trafninger++;
+                }
+                else
+                {
+                    Console.WriteLine("\nPlask, du missede og ramte vand.");
+                    board[row2, col2] = 'O';
+                }
+
+                Console.WriteLine("\nComputerens tur...");
+                Thread.Sleep(2000);
+                Console.WriteLine($"\nComputer skyder på row = {computerRow}, col = {computerCol}");
+                Thread.Sleep(2000);
+
+                if (mitBoard[computerRow, computerCol] == 'S')
+                {
+                    Console.WriteLine("\nComputeren ramte dit skib! 💥 ");
+                    Thread.Sleep(2000);
+                    mitBoard[computerRow, computerCol] = 'X';
+                    computerTrafninger++;
+                }
+
+                else
+                {
+                    Console.WriteLine("\nComputeren ramte vand! ");
+                    Thread.Sleep(2000);
+                }
+
+            }
+
+            if (trafninger >= 3)
+            {
+                Console.WriteLine("Du har sænket computerens skib! Tillykke, du vandt! 🎉");
+            }
+            else
+            {
+                Console.WriteLine("Computeren sænkede dit skib. Du tabte denne gang. 💥");
+            }
+        }
+    }
+}
