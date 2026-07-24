@@ -1,0 +1,140 @@
+using System;
+using System.Threading;
+
+namespace Battleship_color_v2
+{
+    internal class Program
+    {
+        static void Main()
+        {
+            Random rng = new Random();
+
+            // Board() opretter automatisk et 10x10 array OG fylder det med
+            // vand - det sker inde i konstruktøren, så vi behøver ikke
+            // kalde FillWithWater() selv herfra.
+
+            Board board = new Board();     // modstanderens skibe (dem DU skyder efter)
+            Board mitBoard = new Board();  // dine egne skibe (dem COMPUTEREN skyder efter)
+
+            int[] shipSizes = { 5, 4, 3 };
+            board.PlaceShipsRandomly(shipSizes, rng);
+            mitBoard.PlaceShipsRandomly(shipSizes, rng);
+
+            // ============================================
+            // SPILLETS HOVEDLØKKE
+            // Ingen tællere ("trafninger") mere - vi spørger i stedet
+            // brætterne selv, om alle deres skibe er sænket. Dette virker
+            // uændret, uanset hvor mange skibe der er i shipSizes ovenfor.
+            // ============================================
+
+            while (!board.AlleSkibeSunket() && !mitBoard.AlleSkibeSunket())
+            {
+                Console.Clear();
+                Display.VisBegge(mitBoard, board);
+
+                Console.WriteLine("\nSkriv f.eks '5F' eller 'F5' for at skyde på felt");
+                Console.WriteLine("\nSkyd på felt:");
+
+                int computerRow = rng.Next(0, Board.Size);
+                int computerCol = rng.Next(0, Board.Size);
+
+                string input = Console.ReadLine();
+                input = input.ToUpper();
+
+                if (input?.Trim() == "Q")
+                {
+                    Console.Clear();
+                    Console.WriteLine("Spillet er afsluttet.");
+                    Console.WriteLine("\nTryk på en tast for at afslutte.");
+                    Console.ReadKey();
+                    return;
+                }
+
+                bool gyldigt = InputParser.TryParseFelt(input, out int row2, out int col2);
+
+                if (!gyldigt)
+                {
+                    Console.WriteLine("\nUgyldigt felt! Skriv et tal 0-9 og et bogstav A-J, fx 5F eller F5.");
+                    Thread.Sleep(2000);
+                    continue;
+                }
+
+                if (board[row2, col2] == 'X' || board[row2, col2] == 'O')
+                {
+                    Console.WriteLine("\nDu har allerede skudt på det felt! Prøv et andet.");
+                    Thread.Sleep(2000);
+                    continue;
+                }
+
+                // ----- Spillerens skud -----
+                if (board[row2, col2] == 'S')
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("\nDu ramte!");
+                    Console.ResetColor();
+                    board[row2, col2] = 'X';
+                }
+                else
+                {
+                    Console.ForegroundColor = ConsoleColor.Blue;
+                    Console.WriteLine("\nPlask, du missede og ramte vand.");
+                    Console.ResetColor();
+                    board[row2, col2] = 'O';
+                }
+
+                // Tjek lige efter spillerens eget skud - hvis modstanderens
+                // flåde nu er helt sænket, skal vi ikke lade computeren skyde
+                // en sidste, unødvendig gang.
+
+                if (board.AlleSkibeSunket())
+                {
+                    break;
+                }
+
+                Thread.Sleep(2000);
+                Console.Clear();
+                Display.VisBegge(mitBoard, board);
+
+                // ----- Computerens skud -----
+                Console.WriteLine("\nComputerens tur...");
+                Thread.Sleep(2000);
+                char computerRowBogstav = (char)('A' + computerRow);
+                Console.WriteLine($"\nComputer skyder på felt: {computerCol}{computerRowBogstav}");
+                Thread.Sleep(2000);
+
+                if (mitBoard[computerRow, computerCol] == 'S')
+                {
+                    Console.ForegroundColor = ConsoleColor.Red;
+                    Console.WriteLine("\nComputeren ramte dit skib!");
+                    Console.ResetColor();
+                    mitBoard[computerRow, computerCol] = 'X';
+                }
+                else
+                {
+                    Console.ForegroundColor = ConsoleColor.White;
+                    Console.WriteLine("\nComputeren ramte vand!");
+                    Console.ResetColor();
+                    mitBoard[computerRow, computerCol] = 'O';
+                }
+
+                Thread.Sleep(2000);
+            }
+
+            // ============================================
+            // SPILLET ER SLUT - find ud af hvem der vandt
+            // ============================================
+
+            Console.Clear();
+            Display.VisBegge(mitBoard, board);
+
+            if (board.AlleSkibeSunket())
+            {
+                Console.WriteLine("\nDu har sænket computerens flåde! Tillykke, du vandt!");
+            }
+            else
+            {
+                Console.WriteLine("\nComputeren sænkede din flåde. Du tabte denne gang.");
+            }
+        }
+    }
+}
