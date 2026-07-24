@@ -1,0 +1,60 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Battleship_color_v2
+{
+    // Samler al fejlhåndtering omkring brugerens input ét sted.
+    internal static class InputParser
+    {
+        public static bool TryParseFelt(string input, out int row, out int col)
+        {
+            row = -1;
+            col = -1;
+
+            if (string.IsNullOrEmpty(input) || input.Length < 2)
+            {
+                return false;
+            }
+
+            char bogstav;
+            string talDel;
+
+            if (char.IsLetter(input[0]))
+            {
+                // Format: bogstav først, fx "G4"
+                bogstav = input[0];
+                talDel = input.Substring(1);
+            }
+            else
+            {
+                // Format: tal først, fx "4G"
+                bogstav = input[input.Length - 1];
+                talDel = input.Substring(0, input.Length - 1);
+            }
+
+            if (!char.IsLetter(bogstav))
+            {
+                return false;
+            }
+
+            bool talletErGyldigt = int.TryParse(talDel, out int taltRaekker);
+            if (!talletErGyldigt)
+            {
+                return false;
+            }
+
+            row = bogstav - 'A';
+            col = taltRaekker;
+
+            if (row < 0 || row >= Board.Size || col < 0 || col >= Board.Size)
+            {
+                return false;
+            }
+
+            return true;
+        }
+    }
+}
