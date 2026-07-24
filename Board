@@ -1,0 +1,117 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+using System;
+
+namespace Battleship_color_v2
+{
+    // Board er nu en RIGTIG klasse (ikke static) - hvert Board-objekt
+    // "ejer" sit eget array. Du kan oprette flere brætter, og de
+    // blander sig aldrig i hinandens data.
+    internal class Board
+    {
+        public const int Size = 10;
+
+        private char[,] _celler;
+
+        // Konstruktøren kører automatisk ved "new Board()" og sørger for,
+        // at et nyt bræt altid starter fyldt med vand.
+        public Board()
+        {
+            _celler = new char[Size, Size];
+            FillWithWater();
+        }
+
+        // Gør det muligt at skrive board[row, col], ligesom et almindeligt array.
+        public char this[int row, int col]
+        {
+            get { return _celler[row, col]; }
+            set { _celler[row, col] = value; }
+        }
+
+        public void FillWithWater()
+        {
+            for (int row = 0; row < Size; row++)
+            {
+                for (int col = 0; col < Size; col++)
+                {
+                    _celler[row, col] = '~';
+                }
+            }
+        }
+
+        public bool CanPlaceShip(int row, int col, int size, bool horizontal)
+        {
+            for (int i = 0; i < size; i++)
+            {
+                int r = horizontal ? row : row + i;
+                int c = horizontal ? col + i : col;
+
+                if (r < 0 || r >= Size || c < 0 || c >= Size)
+                {
+                    return false;
+                }
+                if (_celler[r, c] != '~')
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        public void PlaceShipsRandomly(int[] shipSizes, Random rng)
+        {
+            foreach (int size in shipSizes)
+            {
+                bool placed = false;
+                while (!placed)
+                {
+                    int row = rng.Next(0, Size);
+                    int col = rng.Next(0, Size);
+                    bool horizontal = rng.Next(0, 2) == 0;
+
+                    if (CanPlaceShip(row, col, size, horizontal))
+                    {
+                        for (int i = 0; i < size; i++)
+                        {
+                            if (horizontal)
+                            {
+                                _celler[row, col + i] = 'S';
+                            }
+                            else
+                            {
+                                _celler[row + i, col] = 'S';
+                            }
+                        }
+                        placed = true;
+                    }
+                }
+            }
+        }
+
+        // ============================================
+        // NYT: dynamisk sejrs-tjek. Uanset hvor mange skibe der er,
+        // eller hvor store de er, gælder samme regel: er der en 'S'
+        // tilbage nogen steder, er der stadig et uskudt skib.
+        // Ingen tæller (som "trafninger") er nødvendig længere -
+        // brættet SELV kan svare på, om det er slået.
+        // ============================================
+        public bool AlleSkibeSunket()
+        {
+            for (int row = 0; row < Size; row++)
+            {
+                for (int col = 0; col < Size; col++)
+                {
+                    if (_celler[row, col] == 'S')
+                    {
+                        return false; // fandt et uskudt skib
+                    }
+                }
+            }
+            return true; // ingen 'S' tilbage nogen steder
+        }
+    }
+}
