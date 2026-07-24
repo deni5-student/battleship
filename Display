@@ -1,0 +1,79 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+using System;
+
+namespace Battleship_color_v2
+{
+    // Denne klasse ved ikke noget om spillets regler (skud, vindere osv.)
+    // - den kan kun én ting: vise brætter pænt i konsollen.
+    // Den er static, fordi den ikke har nogen egen data at holde styr på -
+    // den arbejder altid på de Board-objekter, den får sendt ind.
+    internal static class Display
+    {
+        public static void VisBegge(Board mitBoard, Board board)
+        {
+            Console.WriteLine("Velkommen til Sænke slagskibe!\n");
+            Console.WriteLine("'S' symbol for SKIB\n");
+
+            PrintTwoBoards(mitBoard, board, "Dit bræt (computeren skyder her):", "", true);
+            Console.WriteLine(new string(' ', 33) + "Modstanderens bræt (du skyder her):");
+        }
+
+        public static void PrintTwoBoards(Board leftBoard, Board rightBoard, string leftTitle, string rightTitle, bool hideShipsOnRight)
+        {
+            Console.WriteLine($"{leftTitle,-40}{rightTitle}");
+
+            Console.Write("    ");
+            for (int col = 0; col < Board.Size; col++) { Console.Write($"{col,-2}"); }
+            Console.Write("     ");
+            Console.Write("      ");
+            for (int col = 0; col < Board.Size; col++) { Console.Write($"{col,-2}"); }
+            Console.WriteLine();
+
+            Console.WriteLine("  ╔═════════════════════╗       ╔═════════════════════╗");
+
+            for (int row = 0; row < Board.Size; row++)
+            {
+                Console.Write($"{(char)('A' + row)} ║ ");
+                SkrivRaekke(leftBoard, row, hideShips: false);
+                Console.Write(" ║     ");
+
+                Console.Write($"{(char)('A' + row)} ║ ");
+                SkrivRaekke(rightBoard, row, hideShipsOnRight);
+                Console.WriteLine(" ║");
+            }
+
+            Console.WriteLine("  ╚═════════════════════╝       ╚═════════════════════╝");
+        }
+
+        private static void SkrivRaekke(Board board, int row, bool hideShips)
+        {
+            for (int col = 0; col < Board.Size; col++)
+            {
+                char symbol = board[row, col];
+
+                if (hideShips && symbol == 'S')
+                {
+                    symbol = '~';
+                }
+
+                if (symbol == 'X') Console.ForegroundColor = ConsoleColor.Red;
+                else if (symbol == 'O') Console.ForegroundColor = ConsoleColor.White;
+                else if (symbol == '~') Console.ForegroundColor = ConsoleColor.Blue;
+                else if (symbol == 'S') Console.ForegroundColor = ConsoleColor.Green;
+
+                Console.Write(symbol);
+                Console.ResetColor();
+
+                if (col < Board.Size - 1)
+                {
+                    Console.Write(",");
+                }
+            }
+        }
+    }
+}
